@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriChef – Your Personal Food Assistant</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFBF5',
+              100: '#FAF6EE',
+              200: '#F2EBD9',
+            },
+            fresh: {
+              50: '#E8F5E9',
+              100: '#C8E6C9',
+              500: '#4CAF50',
+              700: '#2E7D32',
+              800: '#1B5E20',
+            },
+            citrus: {
+              50: '#FFF3ED',
+              100: '#FFE0D1',
+              400: '#FF8A5B',
+              500: '#FF6B35',
+              600: '#F97316',
+              700: '#EA580C',
+            }
+          },
+          boxShadow: {
+            soft: '0 8px 30px rgba(46, 125, 50, 0.06)',
+            card: '0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 4px 10px -2px rgba(0, 0, 0, 0.03)',
+            glow: '0 10px 25px -5px rgba(255, 107, 53, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFBF5;
+      color: #1F2937;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF6EE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8E6C9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4CAF50;
+    }
+    /* Hide scrollbar for pill strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.35s ease-out forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hero-pattern {
+      background-color: #FAF6EE;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(232, 245, 233, 0.95) 0px, transparent 55%),
+        radial-gradient(at 100% 0%, rgba(255, 224, 209, 0.7) 0px, transparent 50%),
+        radial-gradient(at 80% 100%, rgba(232, 245, 233, 0.8) 0px, transparent 50%);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-cream-50/90 backdrop-blur-md border-b border-cream-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20 gap-3">
+        <!-- Logo -->
+        <button onclick="switchTab('discover')" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-fresh-500 to-fresh-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.36l-.71.71M6.34 17.66l-.71.71m12.02 0l-.71-.71M6.34 6.34l-.71-.71M12 8a4 4 0 100 8 4 4 0 000-8z" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <div class="text-lg sm:text-xl font-extrabold tracking-tight text-gray-900 leading-none">
+              Nutri<span class="text-citrus-500">Chef</span>
+            </div>
+            <div class="hidden sm:block text-[11px] font-medium text-fresh-700 mt-0.5">Your Personal Food Assistant</div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden lg:flex items-center gap-1 bg-cream-100 p-1.5 rounded-2xl border border-cream-200">
+          <button data-tab="discover" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all">Discover</button>
+          <button data-tab="pantry" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>Pantry AI</span>
+            <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-citrus-500 text-white font-bold">AI</span>
+          </button>
+          <button data-tab="mealplan" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all">Meal Plan</button>
+          <button data-tab="shopping" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>Shopping</span>
+            <span id="nav-shopping-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-fresh-700 text-white font-bold hidden">0</span>
+          </button>
+          <button data-tab="favorites" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5">
+            <span>Favorites</span>
+            <span id="nav-fav-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white font-bold hidden">0</span>
+          </button>
+        </nav>
+
+        <!-- Right: Allergy & Diet Profile Button -->
+        <div class="flex items-center gap-2">
+          <button onclick="openAllergyModal()" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-2xl bg-white border border-cream-200 hover:border-fresh-500 shadow-sm transition-all text-sm font-semibold text-gray-800">
+            <span class="w-2.5 h-2.5 rounded-full bg-fresh-500 animate-pulse" id="allergy-status-dot"></span>
+            <span class="hidden sm:inline">Allergies & Diet</span>
+            <span id="allergy-badge-count" class="px-2 py-0.5 rounded-full text-xs font-bold bg-fresh-50 text-fresh-700">Safe</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile/Tablet Bottom-of-Header Nav -->
+      <div class="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3">
+        <button data-tab="discover" class="nav-tab shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Discover</button>
+        <button data-tab="pantry" class="nav-tab shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Pantry AI</button>
+        <button data-tab="mealplan" class="nav-tab shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Meal Plan</button>
+        <button data-tab="shopping" class="nav-tab shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Shopping</button>
+        <button data-tab="favorites" class="nav-tab shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all">Favorites</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ACTIVE ALLERGY WARNING STRIP -->
+  <div id="active-allergies-bar" class="hidden bg-rose-50 border-b border-rose-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2 text-rose-800 font-medium">
+        <span class="font-bold flex items-center gap-1">
+          <svg class="w-4 h-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          Strictly Filtering Out:
+        </span>
+        <div id="active-allergies-pills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <button onclick="openAllergyModal()" class="text-rose-700 font-bold underline hover:text-rose-900">Edit Restrictions</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1">
+
+    <!-- ===================== TAB 1: DISCOVER ===================== -->
+    <section id="tab-discover" class="tab-section">
+      <!-- Hero Section -->
+      <div class="hero-pattern border-b border-cream-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+          <div class="max-w-3xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-fresh-100 text-fresh-700 text-xs font-bold shadow-sm mb-4">
+              <span>🥗</span>
+              <span>Allergy-Safe • Macro-Balanced • AI-Powered</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight leading-tight">
+              What would you like to <span class="text-citrus-500">cook</span> today?
+            </h1>
+            <p class="mt-3 text-sm sm:text-base text-gray-600 max-w-2xl mx-auto">
+              Discover healthy Indian and international recipes tailored to your protein & fibre goals, cooking time, allergies, and pantry ingredients.
+            </p>
+
+            <!-- Search Bar + Surprise Me -->
+            <div class="mt-7 flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto">
+              <div class="relative flex-1">
+                <svg class="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.65a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input
+                  id="search-input"
+                  type="text"
+                  placeholder="Search ingredients (e.g. paneer, oats, spinach) or dishes..."
+                  class="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-white border border-cream-200 focus:border-fresh-500 focus:ring-4 focus:ring-fresh-500/15 outline-none text-sm font-medium shadow-soft transition-all"
+                />
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <button onclick="surpriseMe()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-citrus-500 to-citrus-600 hover:from-citrus-600 hover:to-citrus-700 text-white font-bold text-sm shadow-glow hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 shrink-0">
+                <span>🎲</span>
+                <span>Surprise Me</span>
+              </button>
+            </div>
+
+            <!-- Quick Category Pills -->
+            <div class="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 justify-start sm:justify-center" id="category-pills">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Controls & Recipe Grid -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Secondary Filter Toolbar -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-4 mb-7 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Diet Filter -->
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Diet</label>
+              <select id="filter-diet" onchange="renderRecipes()" class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold text-gray-800 outline-none focus:border-fresh-500">
+                <option value="All">All Diets</option>
+                <option value="Vegetarian">Vegetarian</option>
+                <option value="Vegan">Vegan</option>
+                <option value="Non-Vegetarian">Non-Vegetarian</option>
+              </select>
+            </div>
+            <!-- Cuisine Filter -->
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Cuisine</label>
+              <select id="filter-cuisine" onchange="renderRecipes()" class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold text-gray-800 outline-none focus:border-fresh-500">
+                <option value="All">All Cuisines</option>
+                <option value="Indian">Indian</option>
+                <option value="International">International</option>
+              </select>
+            </div>
+            <!-- Max Time Filter -->
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Time</label>
+              <select id="filter-time" onchange="renderRecipes()" class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold text-gray-800 outline-none focus:border-fresh-500">
+                <option value="999">Any Time</option>
+                <option value="10">≤ 10 Minutes</option>
+                <option value="20">≤ 20 Minutes</option>
+                <option value="30">≤ 30 Minutes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Sort</label>
+              <select id="filter-sort" onchange="renderRecipes()" class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold text-gray-800 outline-none focus:border-fresh-500">
+                <option value="recommended">Recommended</option>
+                <option value="protein">Highest Protein</option>
+                <option value="fibre">Highest Fibre</option>
+                <option value="calories">Lowest Calories</option>
+                <option value="fastest">Fastest Prep</option>
+              </select>
+            </div>
+            <span id="recipe-count-label" class="text-xs font-bold px-3 py-2 rounded-xl bg-fresh-50 text-fresh-700">0 recipes</span>
+          </div>
+        </div>
+
+        <!-- Recipe Grid -->
+        <div id="recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <!-- Cards populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="recipes-empty" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-cream-200">
+          <div class="text-5xl mb-3">🥗</div>
+          <h3 class="text-xl font-bold text-gray-900">No safe recipes match your current filters</h3>
+          <p class="text-sm text-gray-500 mt-1 max-w-md mx-auto">Try clearing your search term, relaxing your cooking time filter, or adjusting your allergy profile.</p>
+          <button onclick="resetAllFilters()" class="mt-5 px-5 py-2.5 rounded-xl bg-fresh-700 text-white font-semibold text-sm hover:bg-fresh-800 transition">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: PANTRY AI ===================== -->
+    <section id="tab-pantry" class="tab-section hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-gradient-to-br from-fresh-50 via-cream-50 to-citrus-50 rounded-3xl border border-cream-200 p-6 sm:p-8 shadow-soft mb-8">
+          <div class="max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-citrus-600 text-xs font-bold border border-citrus-100 mb-3">
+              ✨ Ingredients-to-Recipe Generator
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">What's in your kitchen right now?</h2>
+            <p class="text-sm text-gray-600 mt-1.5">Add ingredients you already have at home. NutriChef will match existing safe recipes ranked by the most ingredients used — or invent a brand-new balanced recipe with AI.</p>
+
+            <!-- Input -->
+            <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="pantry-input"
+                type="text"
+                placeholder="Type an ingredient (e.g. spinach, paneer, tomato) and press Enter..."
+                class="flex-1 px-4 py-3 rounded-2xl bg-white border border-cream-200 focus:border-fresh-500 focus:ring-4 focus:ring-fresh-500/15 outline-none text-sm font-medium shadow-sm"
+              />
+              <button onclick="addPantryIngredientFromInput()" class="px-5 py-3 rounded-2xl bg-fresh-700 hover:bg-fresh-800 text-white font-bold text-sm transition shrink-0">
+                + Add Ingredient
+              </button>
+            </div>
+
+            <!-- Selected Chips -->
+            <div class="mt-4 flex flex-wrap gap-2" id="pantry-chips"></div>
+
+            <!-- Quick-Add Common Ingredients -->
+            <div class="mt-5">
+              <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Quick-add pantry staples</div>
+              <div class="flex flex-wrap gap-2" id="pantry-quick-add"></div>
+            </div>
+
+            <!-- AI Generator Controls -->
+            <div class="mt-6 pt-5 border-t border-cream-200/80 flex flex-wrap items-center gap-3">
+              <button onclick="generateAICustomRecipe()" id="ai-gen-btn" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-citrus-500 to-citrus-600 hover:from-citrus-600 hover:to-citrus-700 text-white font-bold text-sm shadow-glow transition flex items-center gap-2">
+                <span>🤖</span>
+                <span>Generate Custom Recipe with AI</span>
+              </button>
+              <button onclick="clearPantry()" class="px-4 py-3 rounded-2xl bg-white border border-cream-200 text-gray-600 hover:text-gray-900 font-semibold text-sm transition">
+                Clear Ingredients
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Custom Recipe Output Card -->
+        <div id="ai-recipe-container" class="hidden mb-10 animate-fade-up"></div>
+
+        <!-- Database Matches -->
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <h3 class="text-xl font-extrabold text-gray-900">Best Pantry Matches</h3>
+            <p class="text-xs text-gray-500">Ranked by maximum ingredients used • Respects your active allergy profile</p>
+          </div>
+          <span id="pantry-match-count" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-fresh-50 text-fresh-700">0 matches</span>
+        </div>
+        <div id="pantry-matches-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: MEAL PLAN ===================== -->
+    <section id="tab-mealplan" class="tab-section hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Weekly Healthy Meal Plan</h2>
+            <p class="text-sm text-gray-500 mt-1">Plan a balanced 7-day menu tailored to your dietary preferences and allergies.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="autoGenerateMealPlan()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-fresh-500 to-fresh-700 text-white font-bold text-sm shadow-sm hover:opacity-95 transition flex items-center gap-2">
+              <span>✨</span>
+              <span>Auto-Generate Balanced Week</span>
+            </button>
+            <button onclick="addAllMealPlanToShopping()" class="px-4 py-2.5 rounded-2xl bg-citrus-50 text-citrus-700 border border-citrus-100 font-bold text-sm hover:bg-citrus-100 transition">
+              + Send All to Shopping List
+            </button>
+            <button onclick="clearMealPlan()" class="px-4 py-2.5 rounded-2xl bg-white border border-cream-200 text-gray-600 hover:text-rose-600 font-semibold text-sm transition">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div id="mealplan-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          <!-- 7 Day Cards populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: SHOPPING LIST ===================== -->
+    <section id="tab-shopping" class="tab-section hidden">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Smart Shopping List</h2>
+            <p class="text-sm text-gray-500 mt-1">Check off ingredients as you shop. Items from your recipes & meal plan appear here.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="clearCheckedShopping()" class="px-4 py-2 rounded-xl bg-fresh-50 text-fresh-700 font-semibold text-xs hover:bg-fresh-100 transition">
+              Clear Completed
+            </button>
+            <button onclick="clearAllShopping()" class="px-4 py-2 rounded-xl bg-white border border-cream-200 text-rose-600 font-semibold text-xs hover:bg-rose-50 transition">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Add custom item -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-3 shadow-soft flex gap-2 mb-6">
+          <input id="shopping-custom-input" type="text" placeholder="Add a custom grocery item (e.g. Chia seeds, Olive oil)..." class="flex-1 px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 outline-none focus:border-fresh-500 text-sm font-medium" />
+          <button onclick="addCustomShoppingItem()" class="px-5 py-2.5 rounded-xl bg-fresh-700 text-white font-bold text-sm hover:bg-fresh-800 transition shrink-0">
+            Add Item
+          </button>
+        </div>
+
+        <div id="shopping-list-container" class="bg-white rounded-3xl border border-cream-200 shadow-soft overflow-hidden">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 5: FAVORITES ===================== -->
+    <section id="tab-favorites" class="tab-section hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Your Favorite Recipes</h2>
+          <p class="text-sm text-gray-500 mt-1">Quick access to healthy dishes you've saved.</p>
+        </div>
+        <div id="favorites-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        <div id="favorites-empty" class="hidden text-center py-16 bg-white rounded-3xl border border-cream-200">
+          <div class="text-5xl mb-3">💛</div>
+          <h3 class="text-lg font-bold text-gray-900">No favorite recipes yet</h3>
+          <p class="text-sm text-gray-500 mt-1">Tap the heart icon on any recipe to save it here.</p>
+          <button onclick="switchTab('discover')" class="mt-5 px-5 py-2.5 rounded-xl bg-citrus-500 text-white font-bold text-sm hover:bg-citrus-600 transition">Explore Recipes</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-cream-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+      <div class="font-semibold text-gray-700">NutriChef – Your Personal Food Assistant</div>
+      <div>Estimated nutrition based on standard ingredient profiles. Always verify packaged labels for severe allergies.</div>
+    </div>
+  </footer>
+
+  <!-- ===================== ALLERGY & DIET MODAL ===================== -->
+  <div id="allergy-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden animate-pop-in">
+      <div class="px-6 py-5 bg-fresh-50 border-b border-fresh-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-gray-900">Allergy & Safety Profile</h3>
+          <p class="text-xs text-fresh-800 mt-0.5">Selected allergens are strictly excluded everywhere in NutriChef.</p>
+        </div>
+        <button onclick="closeAllergyModal()" class="p-2 rounded-full hover:bg-white text-gray-500 transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 max-h-[70vh] overflow-y-auto space-y-5">
+        <div>
+          <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Standard Allergens</div>
+          <div id="standard-allergens-list" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Custom Allergies / Avoid Ingredients</div>
+          <div class="flex gap-2">
+            <input id="custom-allergy-input" type="text" placeholder="e.g. Sesame, Mustard, Cilantro" class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm outline-none focus:border-rose-400" />
+            <button onclick="addCustomAllergy()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">Add</button>
+          </div>
+          <div id="custom-allergies-chips" class="flex flex-wrap gap-2 mt-3"></div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
+          <strong>Safety Note:</strong> We filter out recipes containing selected allergens in their ingredients or allergen tags. Always check for cross-contamination in shared kitchens or packaged ingredients.
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-cream-50 border-t border-cream-200 flex justify-end gap-2">
+        <button onclick="clearAllAllergies()" class="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-gray-900">Clear All</button>
+        <button onclick="closeAllergyModal()" class="px-5 py-2.5 rounded-xl bg-fresh-700 text-white text-sm font-bold hover:bg-fresh-800 transition">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RECIPE DETAIL MODAL ===================== -->
+  <div id="recipe-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/55 backdrop-blur-sm">
+    <div id="recipe-modal-content" class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl animate-pop-in">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURATED RECIPE DATABASE (16 Realistic Indian & International Recipes)
+    // =========================================================================
+    const RECIPES = [
+      {
+        id: 'paneer-bhurji-wrap',
+        name: 'Paneer Bhurji Whole Wheat Wrap',
+        cuisine: 'Indian',
+        diet: 'Vegetarian',
+        mealType: 'Breakfast',
+        prepTime: 5,
+        cookTime: 5,
+        totalTime: 10,
+        difficulty: 'Easy',
+        calories: 390,
+        protein: 24,
+        carbs: 34,
+        fat: 17,
+        fibre: 6,
+        emoji: '🌯',
+        gradient: 'from-amber-200 to-orange-100',
+        image: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80',
+        allergens: ['Dairy', 'Gluten'],
+        crossContamination: 'Store-bought wraps may be processed in facilities handling soy or sesame.',
+        substitutes: 'Use crumbled extra-firm tofu instead of paneer for dairy-free, and a millet or gluten-free roti instead of wheat.',
+        ingredients: [
+          '100g low-fat paneer, crumbled',
+          '1 whole wheat roti / tortilla',
+          '1/2 cup onions, finely chopped',
+          '1/2 cup tomatoes, diced',
+          '1/4 cup bell pepper, chopped',
+          '1 green chilli, minced',
+          '1/2 tsp turmeric & cumin powder',
+          '1 tsp cold-pressed olive oil',
+          'Fresh coriander & lemon juice'
+        ],
+        instructions: [
+          'Heat olive oil in a non-stick pan over medium-high heat. Sauté onions and green chilli for 1–2 minutes.',
+          'Add tomatoes, bell pepper, turmeric, cumin, and salt. Cook for 2 minutes until softened.',
+          'Stir in crumbled paneer and cook for 1 minute. Finish with fresh coriander and lemon juice.',
+          'Warm the whole wheat roti, spoon the paneer bhurji down the center, roll tightly, and serve hot.'
+        ]
+      },
+      {
+        id: 'masala-oats-chia',
+        name: 'Masala Oats with Chia & Spinach',
+        cuisine: 'Indian',
+        diet: 'Vegan',
+        mealType: 'Breakfast',
+        prepTime: 3,
+        cookTime: 7,
+        totalTime: 10,
+        difficulty: 'Easy',
+        calories: 295,
+        protein: 11,
+        carbs: 44,
+        fat: 8,
+        fibre: 10,
+        emoji: '🥣',
+        gradient: 'from-green-200 to-emerald-100',
+        image: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Ensure oats are certified gluten-free if you have celiac disease.',
+        substitutes: 'Swap spinach with kale or grated zucchini. Add roasted pumpkin seeds for extra crunch.',
+        ingredients: [
+          '1/2 cup rolled oats',
+          '1 tbsp chia seeds',
+          '1 cup baby spinach, chopped',
+          '1/4 cup green peas',
+          '1/2 small tomato, chopped',
+          '1/2 tsp mustard seeds & turmeric',
+          '1/2 tsp garam masala',
+          '1.5 cups water or vegetable broth'
+        ],
+        instructions: [
+          'In a saucepan, lightly temper mustard seeds in a splash of water or oil spray.',
+          'Add tomatoes, peas, turmeric, and garam masala. Sauté for 1 minute.',
+          'Pour in water/broth, add rolled oats and chia seeds, and simmer for 4–5 minutes.',
+          'Fold in fresh spinach until just wilted, season to taste, and serve warm.'
+        ]
+      },
+      {
+        id: 'grilled-chicken-quinoa',
+        name: 'Grilled Chicken Quinoa Power Bowl',
+        cuisine: 'International',
+        diet: 'Non-Vegetarian',
+        mealType: 'Lunch',
+        prepTime: 10,
+        cookTime: 18,
+        totalTime: 28,
+        difficulty: 'Easy',
+        calories: 485,
+        protein: 42,
+        carbs: 38,
+        fat: 18,
+        fibre: 7,
+        emoji: '🥗',
+        gradient: 'from-orange-200 to-amber-100',
+        image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Verify spice blends are free from hidden gluten or anti-caking soy derivatives.',
+        substitutes: 'Swap chicken with grilled chickpeas or tofu for a plant-based protein bowl.',
+        ingredients: [
+          '150g chicken breast, sliced',
+          '3/4 cup cooked quinoa',
+          '1 cup mixed greens & cucumber',
+          '1/2 cup cherry tomatoes, halved',
+          '1/4 avocado, sliced',
+          '1 tbsp olive oil & lemon dressing',
+          '1 tsp paprika, garlic powder, oregano'
+        ],
+        instructions: [
+          'Season chicken breast with paprika, garlic powder, oregano, salt, and pepper.',
+          'Grill or pan-sear chicken for 6–7 minutes per side until cooked through and golden.',
+          'Assemble bowl with cooked quinoa, mixed greens, cucumber, and cherry tomatoes.',
+          'Top with sliced grilled chicken, avocado, and drizzle with lemon-olive oil dressing.'
+        ]
+      },
+      {
+        id: 'greek-yoghurt-parfait',
+        name: 'Greek Yoghurt Berry & Seed Parfait',
+        cuisine: 'International',
+        diet: 'Vegetarian',
+        mealType: 'Breakfast',
+        prepTime: 5,
+        cookTime: 0,
+        totalTime: 5,
+        difficulty: 'Easy',
+        calories: 270,
+        protein: 19,
+        carbs: 31,
+        fat: 8,
+        fibre: 7,
+        emoji: '🍓',
+        gradient: 'from-pink-200 to-rose-100',
+        image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80',
+        allergens: ['Dairy'],
+        crossContamination: 'Check granola or seed packs for traces of peanuts or tree nuts.',
+        substitutes: 'Use unsweetened coconut or almond yoghurt for dairy-free (if tree nuts are tolerated).',
+        ingredients: [
+          '1 cup plain Greek yoghurt',
+          '1/2 cup mixed berries (strawberries, blueberries)',
+          '1 tbsp ground flaxseed',
+          '1 tbsp pumpkin seeds',
+          '2 tbsp rolled oats',
+          '1 tsp honey or maple syrup'
+        ],
+        instructions: [
+          'In a chilled bowl or glass, layer half of the Greek yoghurt.',
+          'Add half of the mixed berries, rolled oats, and ground flaxseed.',
+          'Repeat with the remaining yoghurt and berries.',
+          'Top with pumpkin seeds and a light drizzle of honey or maple syrup.'
+        ]
+      },
+      {
+        id: 'moong-dal-chilla',
+        name: 'Moong Dal Chilla with Mint Chutney',
+        cuisine: 'Indian',
+        diet: 'Vegan',
+        mealType: 'Breakfast',
+        prepTime: 10,
+        cookTime: 10,
+        totalTime: 20,
+        difficulty: 'Easy',
+        calories: 310,
+        protein: 18,
+        carbs: 42,
+        fat: 7,
+        fibre: 9,
+        emoji: '🥞',
+        gradient: 'from-yellow-200 to-lime-100',
+        image: 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Naturally gluten-free and nut-free when ground at home.',
+        substitutes: 'Add grated carrots, spinach, or finely diced onions into the batter for extra fibre.',
+        ingredients: [
+          '1 cup soaked yellow moong dal (lentils)',
+          '1/2 inch fresh ginger & 1 green chilli',
+          '1/4 cup fresh coriander leaves',
+          '1/4 cup finely chopped onion & tomato',
+          '1/2 tsp cumin seeds & turmeric',
+          '1 tsp oil for cooking',
+          'Mint chutney for serving'
+        ],
+        instructions: [
+          'Blend soaked moong dal with ginger, green chilli, coriander, cumin, turmeric, and a little water into a smooth batter.',
+          'Pour a ladleful onto a lightly greased hot tawa and spread into a thin savoury pancake.',
+          'Sprinkle chopped onions and tomatoes on top and gently press them in.',
+          'Cook 2–3 minutes per side until crisp and golden. Serve with mint chutney.'
+        ]
+      },
+      {
+        id: 'egg-avocado-toast',
+        name: 'High-Protein Egg & Avocado Toast',
+        cuisine: 'International',
+        diet: 'Vegetarian',
+        mealType: 'Breakfast',
+        prepTime: 4,
+        cookTime: 5,
+        totalTime: 9,
+        difficulty: 'Easy',
+        calories: 340,
+        protein: 18,
+        carbs: 26,
+        fat: 19,
+        fibre: 8,
+        emoji: '🥑',
+        gradient: 'from-emerald-200 to-lime-100',
+        image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=800&q=80',
+        allergens: ['Eggs', 'Gluten'],
+        crossContamination: 'Multigrain breads may contain sesame or soy lecithin.',
+        substitutes: 'Use gluten-free seeded bread for gluten allergy; swap eggs with spiced chickpea smash for vegan/egg-free.',
+        ingredients: [
+          '2 large eggs',
+          '2 slices whole grain sourdough bread',
+          '1/2 ripe avocado, mashed',
+          '1/2 tsp lemon juice',
+          'Chilli flakes, black pepper, sea salt',
+          '1/2 cup cherry tomatoes, halved'
+        ],
+        instructions: [
+          'Toast whole grain sourdough slices until crisp.',
+          'Mash ripe avocado with lemon juice, salt, and pepper, then spread generously onto the toast.',
+          'Poach, boil, or scramble the eggs to your preference (takes ~4–5 minutes).',
+          'Top toast with eggs, cherry tomatoes, and a pinch of chilli flakes.'
+        ]
+      },
+      {
+        id: 'palak-chickpea-curry',
+        name: 'Palak Chickpea (Chana) Curry',
+        cuisine: 'Indian',
+        diet: 'Vegan',
+        mealType: 'Dinner',
+        prepTime: 10,
+        cookTime: 18,
+        totalTime: 28,
+        difficulty: 'Medium',
+        calories: 365,
+        protein: 15,
+        carbs: 52,
+        fat: 11,
+        fibre: 13,
+        emoji: '🍛',
+        gradient: 'from-green-300 to-emerald-100',
+        image: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Check canned chickpeas and spice powders for cross-contact warnings.',
+        substitutes: 'Swap chickpeas with cubes of paneer or firm tofu depending on dietary preference.',
+        ingredients: [
+          '1.5 cups cooked chickpeas (chana)',
+          '3 cups fresh spinach leaves',
+          '1 onion, 2 tomatoes, chopped',
+          '1 tbsp ginger-garlic paste',
+          '1 tsp cumin, coriander & garam masala',
+          '1 tbsp olive or mustard oil'
+        ],
+        instructions: [
+          'Blanch fresh spinach in hot water for 2 minutes, then blend into a smooth green puree.',
+          'Sauté onions in oil until golden, add ginger-garlic paste and spices.',
+          'Add chopped tomatoes and cook down until soft and fragrant.',
+          'Stir in chickpeas and spinach puree; simmer for 8–10 minutes until rich and thick.'
+        ]
+      },
+      {
+        id: 'sprouts-pomegranate-salad',
+        name: 'Sprouts & Pomegranate Fibre Salad',
+        cuisine: 'Indian',
+        diet: 'Vegan',
+        mealType: 'Snack',
+        prepTime: 8,
+        cookTime: 0,
+        totalTime: 8,
+        difficulty: 'Easy',
+        calories: 215,
+        protein: 12,
+        carbs: 36,
+        fat: 3,
+        fibre: 11,
+        emoji: '🥗',
+        gradient: 'from-rose-200 to-orange-100',
+        image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Rinse sprouts thoroughly before consuming.',
+        substitutes: 'Swap moong sprouts with steamed black chana or sweet corn.',
+        ingredients: [
+          '1.5 cups sprouted green moong beans',
+          '1/2 cup fresh pomegranate arils',
+          '1/2 cucumber, finely diced',
+          '1 tomato, finely diced',
+          '1/4 cup red onion, chopped',
+          '1 tbsp lemon juice & chaat masala',
+          'Fresh coriander leaves'
+        ],
+        instructions: [
+          'Combine sprouted moong beans, cucumber, tomato, onion, and pomegranate in a large mixing bowl.',
+          'Sprinkle with chaat masala, roasted cumin powder, and salt.',
+          'Squeeze fresh lemon juice over the salad and toss well with chopped coriander.',
+          'Serve immediately as a refreshing high-fibre snack or light lunch.'
+        ]
+      },
+      {
+        id: 'garlic-lemon-shrimp',
+        name: '10-Min Garlic Lemon Shrimp Stir-Fry',
+        cuisine: 'International',
+        diet: 'Non-Vegetarian',
+        mealType: 'Dinner',
+        prepTime: 4,
+        cookTime: 6,
+        totalTime: 10,
+        difficulty: 'Easy',
+        calories: 260,
+        protein: 31,
+        carbs: 10,
+        fat: 11,
+        fibre: 3,
+        emoji: '🍤',
+        gradient: 'from-amber-200 to-yellow-100',
+        image: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=800&q=80',
+        allergens: ['Shellfish'],
+        crossContamination: 'High risk of shellfish cross-contact in seafood counters.',
+        substitutes: 'Swap shrimp with firm chicken strips or zucchini & chickpeas for a shellfish-free meal.',
+        ingredients: [
+          '180g peeled & deveined shrimp',
+          '1 cup broccoli florets, bite-sized',
+          '3 cloves garlic, minced',
+          '1 tbsp olive oil',
+          '1 tbsp fresh lemon juice',
+          '1/2 tsp chilli flakes & parsley'
+        ],
+        instructions: [
+          'Heat olive oil in a wide skillet over medium-high heat. Toss in garlic and broccoli for 3 minutes.',
+          'Add shrimp in a single layer and cook 1.5 minutes per side until pink and opaque.',
+          'Turn off heat, add lemon juice, chilli flakes, salt, and parsley. Toss and serve immediately.'
+        ]
+      },
+      {
+        id: 'tahini-hummus-bowl',
+        name: 'Tahini Hummus & Roasted Veggie Bowl',
+        cuisine: 'International',
+        diet: 'Vegan',
+        mealType: 'Lunch',
+        prepTime: 10,
+        cookTime: 15,
+        totalTime: 25,
+        difficulty: 'Easy',
+        calories: 420,
+        protein: 14,
+        carbs: 50,
+        fat: 19,
+        fibre: 12,
+        emoji: '🥙',
+        gradient: 'from-orange-200 to-yellow-100',
+        image: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Contains sesame (tahini). Avoid if you have a sesame allergy.',
+        substitutes: 'Use roasted red pepper white bean dip instead of tahini hummus for sesame-free.',
+        ingredients: [
+          '1/3 cup chickpea hummus (with tahini)',
+          '1 cup roasted sweet potato & zucchini cubes',
+          '1/2 cup cooked brown rice or quinoa',
+          '1/2 cup cucumber & cherry tomatoes',
+          '1 tbsp olive oil, lemon juice & sumac'
+        ],
+        instructions: [
+          'Roast diced sweet potato and zucchini with olive oil, salt, and paprika for 15 minutes at 200°C.',
+          'Spread hummus along one side of a shallow bowl.',
+          'Arrange warm grains, roasted veggies, fresh cucumber, and cherry tomatoes.',
+          'Finish with lemon juice and herbs.'
+        ]
+      },
+      {
+        id: 'tofu-broccoli-stirfry',
+        name: 'Crispy Tofu & Broccoli Stir-Fry',
+        cuisine: 'International',
+        diet: 'Vegan',
+        mealType: 'Dinner',
+        prepTime: 8,
+        cookTime: 12,
+        totalTime: 20,
+        difficulty: 'Easy',
+        calories: 325,
+        protein: 22,
+        carbs: 24,
+        fat: 16,
+        fibre: 7,
+        emoji: '🥦',
+        gradient: 'from-emerald-200 to-green-100',
+        image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80',
+        allergens: ['Soy'],
+        crossContamination: 'Regular soy sauce contains wheat/gluten. Use certified gluten-free tamari if needed.',
+        substitutes: 'Swap tofu with paneer or chicken breast for a soy-free stir-fry.',
+        ingredients: [
+          '150g extra-firm tofu, cubed',
+          '1.5 cups broccoli florets',
+          '1/2 red bell pepper, sliced',
+          '1 tbsp low-sodium soy sauce (or tamari)',
+          '1 tsp minced ginger & garlic',
+          '1 tbsp sesame oil'
+        ],
+        instructions: [
+          'Pat tofu dry and pan-sear in half the oil until crispy and golden on all sides. Remove.',
+          'In the same pan, sauté ginger, garlic, broccoli, and bell pepper for 4–5 minutes.',
+          'Return tofu to the pan, pour in soy sauce, toss for 1 minute, and serve hot.'
+        ]
+      },
+      {
+        id: 'ragi-dosa-chutney',
+        name: 'Instant Ragi Dosa with Coconut Chutney',
+        cuisine: 'Indian',
+        diet: 'Vegan',
+        mealType: 'Breakfast',
+        prepTime: 8,
+        cookTime: 10,
+        totalTime: 18,
+        difficulty: 'Easy',
+        calories: 280,
+        protein: 8,
+        carbs: 48,
+        fat: 6,
+        fibre: 8,
+        emoji: '🫓',
+        gradient: 'from-amber-200 to-stone-100',
+        image: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80',
+        allergens: ['Tree nuts'],
+        crossContamination: 'Coconut is classified as a tree nut by some food safety bodies.',
+        substitutes: 'Serve with roasted tomato-onion chutney instead of coconut chutney for strict tree-nut avoidance.',
+        ingredients: [
+          '1/2 cup ragi (finger millet) flour',
+          '1/4 cup rice flour',
+          '1/4 cup finely chopped onion & coriander',
+          '1/2 tsp cumin seeds',
+          '1 cup water (or buttermilk for non-vegan)',
+          'Fresh coconut chutney for serving'
+        ],
+        instructions: [
+          'Whisk ragi flour, rice flour, cumin, salt, and water into a thin, runny batter.',
+          'Stir in chopped onions and coriander.',
+          'Pour onto a hot non-stick tawa from the outer edge inward to form a lacy dosa.',
+          'Cook 2–3 minutes until crisp and serve warm with chutney.'
+        ]
+      },
+      {
+        id: 'lentil-sweet-potato-soup',
+        name: 'Red Lentil & Sweet Potato Soup',
+        cuisine: 'International',
+        diet: 'Vegan',
+        mealType: 'Dinner',
+        prepTime: 10,
+        cookTime: 20,
+        totalTime: 30,
+        difficulty: 'Easy',
+        calories: 315,
+        protein: 16,
+        carbs: 54,
+        fat: 4,
+        fibre: 14,
+        emoji: '🍲',
+        gradient: 'from-orange-300 to-amber-100',
+        image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Naturally free of the top 8 allergens; check vegetable broth labels.',
+        substitutes: 'Use pumpkin or butternut squash instead of sweet potato.',
+        ingredients: [
+          '3/4 cup red lentils (masoor dal), rinsed',
+          '1 medium sweet potato, cubed',
+          '1 carrot & 1 onion, chopped',
+          '1 tsp ground cumin & turmeric',
+          '3 cups low-sodium vegetable broth',
+          'Lemon wedge for serving'
+        ],
+        instructions: [
+          'Sauté onion and carrot with cumin and turmeric for 3 minutes.',
+          'Add cubed sweet potato, red lentils, and vegetable broth. Bring to a boil.',
+          'Reduce heat and simmer covered for 18–20 minutes until tender.',
+          'Blend partially for a creamy texture, squeeze fresh lemon, and serve.'
+        ]
+      },
+      {
+        id: 'banana-spinach-smoothie',
+        name: 'Green Banana Spinach Oat Smoothie',
+        cuisine: 'International',
+        diet: 'Vegan',
+        mealType: 'Snack',
+        prepTime: 5,
+        cookTime: 0,
+        totalTime: 5,
+        difficulty: 'Easy',
+        calories: 255,
+        protein: 9,
+        carbs: 46,
+        fat: 4,
+        fibre: 8,
+        emoji: '🥤',
+        gradient: 'from-green-200 to-teal-100',
+        image: 'https://images.unsplash.com/photo-1610970881699-44a5587cabec?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Use certified gluten-free oats if needed.',
+        substitutes: 'Add a scoop of pea protein or Greek yoghurt (vegetarian) to boost protein above 25g.',
+        ingredients: [
+          '1 ripe banana',
+          '1 cup fresh baby spinach',
+          '1/3 cup rolled oats',
+          '1 tbsp chia seeds',
+          '1 cup oat milk or water',
+          '1/4 tsp cinnamon'
+        ],
+        instructions: [
+          'Add oat milk, spinach, banana, oats, chia seeds, and cinnamon to a blender.',
+          'Blend on high speed for 45–60 seconds until completely smooth and creamy.',
+          'Pour into a chilled glass and enjoy immediately.'
+        ]
+      },
+      {
+        id: 'rajma-brown-rice',
+        name: 'Comforting Rajma & Brown Rice Bowl',
+        cuisine: 'Indian',
+        diet: 'Vegan',
+        mealType: 'Lunch',
+        prepTime: 10,
+        cookTime: 20,
+        totalTime: 30,
+        difficulty: 'Easy',
+        calories: 410,
+        protein: 16,
+        carbs: 72,
+        fat: 7,
+        fibre: 14,
+        emoji: '🍚',
+        gradient: 'from-red-200 to-orange-100',
+        image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Naturally gluten-free and dairy-free.',
+        substitutes: 'Swap brown rice with cooked quinoa or millet for higher protein.',
+        ingredients: [
+          '1.5 cups cooked red kidney beans (rajma)',
+          '3/4 cup cooked brown rice',
+          '1 onion, 2 tomatoes, pureed',
+          '1 tbsp ginger-garlic paste',
+          '1 tsp rajma masala & cumin',
+          '1 tsp olive oil & fresh coriander'
+        ],
+        instructions: [
+          'Heat oil and sauté ginger-garlic paste with onion-tomato puree until oil separates slightly.',
+          'Add cumin, rajma masala, and salt. Stir for 1 minute.',
+          'Add cooked rajma with 1/2 cup water; simmer for 12–15 minutes, lightly mashing a few beans.',
+          'Serve hot over brown rice garnished with coriander.'
+        ]
+      },
+      {
+        id: 'baked-salmon-asparagus',
+        name: 'Baked Salmon & Roasted Asparagus',
+        cuisine: 'International',
+        diet: 'Non-Vegetarian',
+        mealType: 'Dinner',
+        prepTime: 5,
+        cookTime: 15,
+        totalTime: 20,
+        difficulty: 'Easy',
+        calories: 440,
+        protein: 38,
+        carbs: 8,
+        fat: 28,
+        fibre: 4,
+        emoji: '🐟',
+        gradient: 'from-orange-200 to-rose-100',
+        image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80',
+        allergens: [],
+        crossContamination: 'Fish is a major allergen for some; keep separate from shellfish.',
+        substitutes: 'Swap salmon with firm tofu steaks or paneer tikka for a vegetarian option.',
+        ingredients: [
+          '180g salmon fillet',
+          '1 bunch asparagus spears, trimmed',
+          '1 tbsp extra-virgin olive oil',
+          '2 cloves garlic, minced',
+          '1/2 lemon, sliced',
+          'Salt, black pepper & fresh dill'
+        ],
+        instructions: [
+          'Preheat oven to 200°C (400°F) and line a baking tray.',
+          'Place salmon and asparagus on the tray, drizzle with olive oil, garlic, salt, and pepper.',
+          'Top salmon with lemon slices and dill.',
+          'Bake for 12–15 minutes until salmon flakes easily with a fork.'
+        ]
+      }
+    ];
+
+    const STANDARD_ALLERGENS = ['Dairy', 'Peanuts', 'Tree nuts', 'Gluten', 'Soy', 'Eggs', 'Shellfish'];
+    const QUICK_PANTRY_ITEMS = ['Eggs', 'Paneer', 'Oats', 'Spinach', 'Chicken', 'Tomatoes', 'Rice', 'Lentils', 'Chickpeas', 'Banana', 'Yoghurt', 'Broccoli'];
+    const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const CATEGORIES = [
+      { id: 'all', label: 'All Recipes', icon: '🍽️' },
+      { id: 'high-protein', label: 'High-Protein', icon: '💪' },
+      { id: 'high-fibre', label: 'High-Fibre', icon: '🌾' },
+      { id: '10-min', label: '10-Minute Meals', icon: '⚡' },
+      { id: 'indian', label: 'Indian', icon: '🇮🇳' },
+      { id: 'international', label: 'International', icon: '🌍' },
+      { id: 'vegetarian', label: 'Vegetarian', icon: '🥬' },
+      { id: 'vegan', label: 'Vegan', icon: '🌱' },
+      { id: 'non-veg', label: 'Non-Veg', icon: '🍗' }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE (persisted in localStorage)
+    // =========================================================================
+    let state = {
+      activeTab: 'discover',
+      activeCategory: 'all',
+      searchQuery: '',
+      allergies: JSON.parse(localStorage.getItem('nc_allergies') || '[]'),
+      customAllergies: JSON.parse(localStorage.getItem('nc_custom_allergies') || '[]'),
+      favorites: JSON.parse(localStorage.getItem('nc_favorites') || '[]'),
+      pantryItems: JSON.parse(localStorage.getItem('nc_pantry') || '[]'),
+      mealPlan: JSON.parse(localStorage.getItem('nc_mealplan') || '{}'),
+      shoppingList: JSON.parse(localStorage.getItem('nc_shopping') || '[]')
+    };
+
+    function saveState() {
+      localStorage.setItem('nc_allergies', JSON.stringify(state.allergies));
+      localStorage.setItem('nc_custom_allergies', JSON.stringify(state.customAllergies));
+      localStorage.setItem('nc_favorites', JSON.stringify(state.favorites));
+      localStorage.setItem('nc_pantry', JSON.stringify(state.pantryItems));
+      localStorage.setItem('nc_mealplan', JSON.stringify(state.mealPlan));
+      localStorage.setItem('nc_shopping', JSON.stringify(state.shoppingList));
+      updateBadges();
+    }
+
+    // =========================================================================
+    // 3. STRICT ALLERGY FILTERING LOGIC
+    // =========================================================================
+    function isRecipeSafe(recipe) {
+      // Check standard allergens
+      for (const allergen of state.allergies) {
+        if (recipe.allergens && recipe.allergens.some(a => a.toLowerCase() === allergen.toLowerCase())) {
+          return false;
+        }
+      }
+      // Check custom allergies against ingredient names & recipe name
+      const haystack = (recipe.name + ' ' + recipe.ingredients.join(' ') + ' ' + (recipe.allergens || []).join(' ')).toLowerCase();
+      for (const custom of state.customAllergies) {
+        if (custom.trim() && haystack.includes(custom.trim().toLowerCase())) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function getSafeRecipes() {
+      return RECIPES.filter(isRecipeSafe);
+    }
+
+    // =========================================================================
+    // 4. UI UTILITIES (Toasts, Badges, Tab Switching)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+        ? 'bg-gray-900 text-white'
+        : 'bg-fresh-700 text-white';
+      toast.className = `${colors} px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold flex items-center gap-2 pointer-events-auto animate-fade-up`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠️' : type === 'info' ? 'ℹ️' : '✅'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function updateBadges() {
+      // Favorites count
+      const favCount = document.getElementById('nav-fav-count');
+      if (state.favorites.length > 0) {
+        favCount.textContent = state.favorites.length;
+        favCount.classList.remove('hidden');
+      } else {
+        favCount.classList.add('hidden');
+      }
+
+      // Shopping count (unchecked)
+      const unchecked = state.shoppingList.filter(i => !i.checked).length;
+      const shopCount = document.getElementById('nav-shopping-count');
+      if (unchecked > 0) {
+        shopCount.textContent = unchecked;
+        shopCount.classList.remove('hidden');
+      } else {
+        shopCount.classList.add('hidden');
+      }
+
+      // Allergy badge & warning bar
+      const allActive = [...state.allergies, ...state.customAllergies];
+      const badge = document.getElementById('allergy-badge-count');
+      const dot = document.getElementById('allergy-status-dot');
+      const bar = document.getElementById('active-allergies-bar');
+      const pills = document.getElementById('active-allergies-pills');
+
+      if (allActive.length > 0) {
+        badge.textContent = `${allActive.length} Active`;
+        badge.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+        bar.classList.remove('hidden');
+        pills.innerHTML = allActive.map(a =>
+          `<span class="px-2 py-0.5 rounded-full bg-white border border-rose-200 text-rose-700 font-semibold">${a}</span>`
+        ).join('');
+      } else {
+        badge.textContent = 'Safe';
+        badge.className = 'px-2 py-0.5 rounded-full text-xs font-bold bg-fresh-50 text-fresh-700';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-fresh-500';
+        bar.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-white', 'text-fresh-700', 'shadow-sm');
+          btn.classList.remove('text-gray-600', 'hover:text-gray-900');
+        } else {
+          btn.classList.remove('bg-white', 'text-fresh-700', 'shadow-sm');
+          btn.classList.add('text-gray-600', 'hover:text-gray-900');
+        }
+      });
+
+      if (tabId === 'discover') renderRecipes();
+      if (tabId === 'pantry') renderPantryView();
+      if (tabId === 'mealplan') renderMealPlan();
+      if (tabId === 'shopping') renderShoppingList();
+      if (tabId === 'favorites') renderFavorites();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. RECIPE CARD RENDERER
+    // =========================================================================
+    function createRecipeCard(recipe, extraBadgeHtml = '') {
+      const isFav = state.favorites.includes(recipe.id);
+      const isHighProtein = recipe.protein >= 18;
+      const isHighFibre = recipe.fibre >= 8;
+
+      const dietColor = recipe.diet === 'Vegan'
+        ? 'bg-emerald-100 text-emerald-800'
+        : recipe.diet === 'Vegetarian'
+        ? 'bg-green-100 text-green-800'
+        : 'bg-orange-100 text-orange-800';
+
+      return `
+        <article onclick="openRecipeModal('${recipe.id}')" class="group bg-white rounded-3xl border border-cream-200 overflow-hidden shadow-card hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col">
+          <!-- Image -->
+          <div class="relative h-48 overflow-hidden bg-gradient-to-br ${recipe.gradient}">
+            <img
+              src="${recipe.image}"
+              alt="${recipe.name}"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="hidden absolute inset-0 flex items-center justify-center text-6xl select-none">${recipe.emoji}</div>
+
+            <!-- Top-left badges -->
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 max-w-[75%]">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-gray-800 shadow-sm backdrop-blur-sm">
+                ⏱ ${recipe.totalTime} min
+              </span>
+              ${recipe.totalTime <= 10 ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-citrus-500 text-white shadow-sm">⚡ Quick</span>` : ''}
+            </div>
+
+            <!-- Favorite Button -->
+            <button
+              onclick="event.stopPropagation(); toggleFavorite('${recipe.id}')"
+              class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center shadow-sm hover:scale-110 transition-transform"
+              aria-label="Save favorite"
+            >
+              <svg class="w-5 h-5 ${isFav ? 'text-rose-500 fill-rose-500' : 'text-gray-400'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="${isFav ? 'currentColor' : 'none'}">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </button>
+
+            <!-- Bottom nutrition highlight pill -->
+            <div class="absolute bottom-3 left-3 flex gap-1.5">
+              ${isHighProtein ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-fresh-700 text-white shadow-sm">💪 ${recipe.protein}g Protein</span>` : ''}
+              ${isHighFibre ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-600 text-white shadow-sm">🌾 ${recipe.fibre}g Fibre</span>` : ''}
+            </div>
+          </div>
+
+          <!-- Body -->
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide ${dietColor}">${recipe.diet}</span>
+              <span class="text-[11px] font-semibold text-gray-500">${recipe.cuisine} • ${recipe.mealType}</span>
+            </div>
+
+            <h3 class="text-base font-extrabold text-gray-900 leading-snug group-hover:text-fresh-700 transition-colors line-clamp-2">
+              ${recipe.name}
+            </h3>
+
+            ${extraBadgeHtml ? `<div class="mt-2">${extraBadgeHtml}</div>` : ''}
+
+            <!-- Prep/Cook Time Split -->
+            <div class="mt-2 text-[11px] text-gray-500 font-medium">
+              Prep: <span class="text-gray-800 font-bold">${recipe.prepTime}m</span> • Cook: <span class="text-gray-800 font-bold">${recipe.cookTime}m</span>
+            </div>
+
+            <!-- Macro Grid -->
+            <div class="mt-auto pt-3 border-t border-cream-200 grid grid-cols-4 gap-1 text-center">
+              <div class="bg-cream-50 rounded-xl py-1.5">
+                <div class="text-xs font-extrabold text-gray-900">${recipe.calories}</div>
+                <div class="text-[9px] font-bold text-gray-500 uppercase">kcal</div>
+              </div>
+              <div class="bg-fresh-50 rounded-xl py-1.5">
+                <div class="text-xs font-extrabold text-fresh-700">${recipe.protein}g</div>
+                <div class="text-[9px] font-bold text-fresh-800 uppercase">Prot</div>
+              </div>
+              <div class="bg-citrus-50 rounded-xl py-1.5">
+                <div class="text-xs font-extrabold text-citrus-600">${recipe.carbs}g</div>
+                <div class="text-[9px] font-bold text-citrus-700 uppercase">Carb</div>
+              </div>
+              <div class="bg-amber-50 rounded-xl py-1.5">
+                <div class="text-xs font-extrabold text-amber-700">${recipe.fibre}g</div>
+                <div class="text-[9px] font-bold text-amber-800 uppercase">Fibre</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 6. DISCOVER TAB: CATEGORIES, FILTERS, SEARCH, SURPRISE ME
+    // =========================================================================
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCategory === cat.id;
+        return `
+          <button
+            onclick="setCategory('${cat.id}')"
+            class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 border ${
+              active
+                ? 'bg-fresh-700 text-white border-fresh-700 shadow-md scale-[1.02]'
+                : 'bg-white text-gray-700 border-cream-200 hover:border-fresh-500 hover:bg-fresh-50'
+            }"
+          >
+            <span>${cat.icon}</span>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCategory(catId) {
+      state.activeCategory = catId;
+      renderCategoryPills();
+      renderRecipes();
+    }
+
+    function renderRecipes() {
+      const diet = document.getElementById('filter-diet').value;
+      const cuisine = document.getElementById('filter-cuisine').value;
+      const maxTime = parseInt(document.getElementById('filter-time').value, 10);
+      const sortBy = document.getElementById('filter-sort').value;
+      const query = state.searchQuery.trim().toLowerCase();
+
+      let list = getSafeRecipes();
+
+      // Category pill filter
+      switch (state.activeCategory) {
+        case 'high-protein': list = list.filter(r => r.protein >= 18); break;
+        case 'high-fibre': list = list.filter(r => r.fibre >= 8); break;
+        case '10-min': list = list.filter(r => r.totalTime <= 10); break;
+        case 'indian': list = list.filter(r => r.cuisine === 'Indian'); break;
+        case 'international': list = list.filter(r => r.cuisine === 'International'); break;
+        case 'vegetarian': list = list.filter(r => r.diet === 'Vegetarian' || r.diet === 'Vegan'); break;
+        case 'vegan': list = list.filter(r => r.diet === 'Vegan'); break;
+        case 'non-veg': list = list.filter(r => r.diet === 'Non-Vegetarian'); break;
+      }
+
+      // Secondary dropdown filters
+      if (diet !== 'All') list = list.filter(r => r.diet === diet);
+      if (cuisine !== 'All') list = list.filter(r => r.cuisine === cuisine);
+      list = list.filter(r => r.totalTime <= maxTime);
+
+      // Search query
+      if (query) {
+        list = list.filter(r =>
+          r.name.toLowerCase().includes(query) ||
+          r.cuisine.toLowerCase().includes(query) ||
+          r.diet.toLowerCase().includes(query) ||
+          r.ingredients.some(i => i.toLowerCase().includes(query))
+        );
+      }
+
+      // Sort
+      if (sortBy === 'protein') list.sort((a, b) => b.protein - a.protein);
+      else if (sortBy === 'fibre') list.sort((a, b) => b.fibre - a.fibre);
+      else if (sortBy === 'calories') list.sort((a, b) => a.calories - b.calories);
+      else if (sortBy === 'fastest') list.sort((a, b) => a.totalTime - b.totalTime);
+
+      document.getElementById('recipe-count-label').textContent = `${list.length} recipe${list.length === 1 ? '' : 's'}`;
+
+      const grid = document.getElementById('recipes-grid');
+      const empty = document.getElementById('recipes-empty');
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = list.map(r => createRecipeCard(r)).join('');
+      }
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderRecipes();
+    }
+
+    function resetAllFilters() {
+      state.activeCategory = 'all';
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-diet').value = 'All';
+      document.getElementById('filter-cuisine').value = 'All';
+      document.getElementById('filter-time').value = '999';
+      document.getElementById('filter-sort').value = 'recommended';
+      renderCategoryPills();
+      renderRecipes();
+    }
+
+    function surpriseMe() {
+      const safe = getSafeRecipes();
+      if (safe.length === 0) {
+        showToast('No safe recipes available with your current allergies.', 'error');
+        return;
+      }
+      const pick = safe[Math.floor(Math.random() * safe.length)];
+      openRecipeModal(pick.id);
+    }
+
+    // =========================================================================
+    // 7. ALLERGY MODAL LOGIC
+    // =========================================================================
+    function openAllergyModal() {
+      renderAllergyModalContent();
+      document.getElementById('allergy-modal').classList.remove('hidden');
+    }
+
+    function closeAllergyModal() {
+      document.getElementById('allergy-modal').classList.add('hidden');
+      renderRecipes();
+      if (state.activeTab === 'pantry') renderPantryView();
+      if (state.activeTab === 'favorites') renderFavorites();
+    }
+
+    function renderAllergyModalContent() {
+      const list = document.getElementById('standard-allergens-list');
+      list.innerHTML = STANDARD_ALLERGENS.map(allergen => {
+        const active = state.allergies.includes(allergen);
+        return `
+          <button
+            onclick="toggleStandardAllergy('${allergen}')"
+            class="px-3.5 py-2.5 rounded-xl border text-sm font-semibold flex items-center justify-between transition-all ${
+              active
+                ? 'bg-rose-50 border-rose-400 text-rose-800 shadow-sm'
+                : 'bg-white border-cream-200 text-gray-700 hover:border-gray-300'
+            }"
+          >
+            <span>${allergen}</span>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs ${active ? 'bg-rose-600 text-white' : 'bg-cream-100 text-transparent'}">✓</span>
+          </button>
+        `;
+      }).join('');
+
+      const customChips = document.getElementById('custom-allergies-chips');
+      customChips.innerHTML = state.customAllergies.map(item => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">
+          <span>${item}</span>
+          <button onclick="removeCustomAllergy('${item}')" class="hover:text-rose-950 font-extrabold">×</button>
+        </span>
+      `).join('');
+    }
+
+    function toggleStandardAllergy(allergen) {
+      if (state.allergies.includes(allergen)) {
+        state.allergies = state.allergies.filter(a => a !== allergen);
+      } else {
+        state.allergies.push(allergen);
+      }
+      saveState();
+      renderAllergyModalContent();
+    }
+
+    function addCustomAllergy() {
+      const input = document.getElementById('custom-allergy-input');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.customAllergies.some(a => a.toLowerCase() === val.toLowerCase())) {
+        state.customAllergies.push(val);
+        saveState();
+        renderAllergyModalContent();
+        showToast(`Added "${val}" to allergy exclusions.`);
+      }
+      input.value = '';
+    }
+
+    function removeCustomAllergy(val) {
+      state.customAllergies = state.customAllergies.filter(a => a !== val);
+      saveState();
+      renderAllergyModalContent();
+    }
+
+    function clearAllAllergies() {
+      state.allergies = [];
+      state.customAllergies = [];
+      saveState();
+      renderAllergyModalContent();
+      showToast('All allergy restrictions cleared.', 'info');
+    }
+
+    // =========================================================================
+    // 8. RECIPE DETAIL MODAL
+    // =========================================================================
+    function openRecipeModal(id) {
+      const recipe = RECIPES.find(r => r.id === id);
+      if (!recipe) return;
+      const isFav = state.favorites.includes(recipe.id);
+
+      const modalContent = document.getElementById('recipe-modal-content');
+      modalContent.innerHTML = `
+        <div class="relative h-64 sm:h-72 bg-gradient-to-br ${recipe.gradient}">
+          <img
+            src="${recipe.image}"
+            alt="${recipe.name}"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            class="w-full h-full object-cover"
+          />
+          <div class="hidden absolute inset-0 flex items-center justify-center text-7xl">${recipe.emoji}</div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent"></div>
+          <button onclick="closeRecipeModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/95 text-gray-800 flex items-center justify-center shadow-lg hover:scale-105 transition">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <div class="absolute bottom-4 left-5 right-5 text-white">
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-fresh-500 text-white">${recipe.diet}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/25 backdrop-blur-sm">${recipe.cuisine}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/25 backdrop-blur-sm">${recipe.difficulty}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-citrus-500 text-white">${recipe.mealType}</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">${recipe.name}</h2>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-7 space-y-6">
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="toggleFavorite('${recipe.id}'); openRecipeModal('${recipe.id}')" class="px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 border transition ${isFav ? 'bg-rose-50 border-rose-300 text-rose-700' : 'bg-white border-cream-200 text-gray-700 hover:bg-cream-50'}">
+              <span>${isFav ? '❤️' : '🤍'}</span>
+              <span>${isFav ? 'Saved to Favorites' : 'Save Favorite'}</span>
+            </button>
+            <button onclick="addRecipeToShoppingList('${recipe.id}')" class="px-4 py-2.5 rounded-xl bg-fresh-700 hover:bg-fresh-800 text-white font-bold text-sm transition flex items-center gap-2">
+              <span>🛒</span>
+              <span>Add Ingredients to List</span>
+            </button>
+            <div class="flex items-center gap-1.5">
+              <select id="modal-day-select" class="px-3 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm font-semibold outline-none">
+                ${DAYS_OF_WEEK.map(d => `<option value="${d}">${d}</option>`).join('')}
+              </select>
+              <button onclick="assignRecipeToMealPlan('${recipe.id}')" class="px-4 py-2.5 rounded-xl bg-citrus-500 hover:bg-citrus-600 text-white font-bold text-sm transition">
+                + Plan Day
+              </button>
+            </div>
+          </div>
+
+          <!-- Time Breakdown -->
+          <div class="grid grid-cols-3 gap-3 bg-cream-50 p-4 rounded-2xl border border-cream-200 text-center">
+            <div>
+              <div class="text-[11px] font-bold text-gray-500 uppercase">Prep Time</div>
+              <div class="text-lg font-extrabold text-gray-900">${recipe.prepTime} min</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-gray-500 uppercase">Cook Time</div>
+              <div class="text-lg font-extrabold text-gray-900">${recipe.cookTime} min</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-fresh-700 uppercase">Total Time</div>
+              <div class="text-lg font-extrabold text-fresh-700">${recipe.totalTime} min</div>
+            </div>
+          </div>
+
+          <!-- Allergen & Substitution Banner -->
+          <div class="p-4 rounded-2xl ${recipe.allergens.length > 0 ? 'bg-amber-50 border border-amber-200' : 'bg-fresh-50 border border-fresh-200'} text-xs sm:text-sm space-y-1.5">
+            <div class="font-extrabold ${recipe.allergens.length > 0 ? 'text-amber-900' : 'text-fresh-900'}">
+              ${recipe.allergens.length > 0 ? `⚠️ Contains Allergens: ${recipe.allergens.join(', ')}` : '✅ Free of top 7 common allergens'}
+            </div>
+            <div class="text-gray-700"><strong>Cross-contamination note:</strong> ${recipe.crossContamination}</div>
+            <div class="text-gray-700"><strong>Smart Substitute:</strong> ${recipe.substitutes}</div>
+          </div>
+
+          <!-- Nutrition Breakdown with Progress Bars -->
+          <div>
+            <h3 class="text-base font-extrabold text-gray-900 mb-3">Estimated Nutrition per Serving</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              ${[
+                { label: 'Calories', val: `${recipe.calories}`, unit: 'kcal', pct: Math.min(100, Math.round((recipe.calories / 650) * 100)), bar: 'bg-gray-800' },
+                { label: 'Protein', val: `${recipe.protein}`, unit: 'g', pct: Math.min(100, Math.round((recipe.protein / 45) * 100)), bar: 'bg-fresh-600' },
+                { label: 'Carbs', val: `${recipe.carbs}`, unit: 'g', pct: Math.min(100, Math.round((recipe.carbs / 75) * 100)), bar: 'bg-citrus-500' },
+                { label: 'Fats', val: `${recipe.fat}`, unit: 'g', pct: Math.min(100, Math.round((recipe.fat / 35) * 100)), bar: 'bg-blue-500' },
+                { label: 'Fibre', val: `${recipe.fibre}`, unit: 'g', pct: Math.min(100, Math.round((recipe.fibre / 15) * 100)), bar: 'bg-amber-500' }
+              ].map(n => `
+                <div class="bg-cream-50 rounded-2xl p-3 border border-cream-200">
+                  <div class="text-[10px] font-bold text-gray-500 uppercase">${n.label}</div>
+                  <div class="text-lg font-extrabold text-gray-900 mt-0.5">${n.val}<span class="text-xs font-semibold text-gray-500 ml-0.5">${n.unit}</span></div>
+                  <div class="w-full h-1.5 bg-white rounded-full overflow-hidden mt-2">
+                    <div class="${n.bar} h-full rounded-full" style="width:${n.pct}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Ingredients & Instructions -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 class="text-base font-extrabold text-gray-900 mb-3">Ingredients</h3>
+              <ul class="space-y-2">
+                ${recipe.ingredients.map(ing => `
+                  <li class="flex items-start gap-2.5 text-sm text-gray-700 bg-cream-50 px-3 py-2 rounded-xl border border-cream-100">
+                    <span class="text-fresh-600 font-bold">•</span>
+                    <span>${ing}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-gray-900 mb-3">Step-by-Step Instructions</h3>
+              <ol class="space-y-3">
+                ${recipe.instructions.map((step, i) => `
+                  <li class="flex items-start gap-3 text-sm text-gray-700">
+                    <span class="w-6 h-6 rounded-full bg-citrus-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <span class="leading-relaxed">${step}</span>
+                  </li>
+                `).join('')}
+              </ol>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('recipe-modal').classList.remove('hidden');
+    }
+
+    function closeRecipeModal() {
+      document.getElementById('recipe-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9. PANTRY AI: INGREDIENT MATCHER & GEMINI API CUSTOM RECIPE
+    // =========================================================================
+    function renderPantryView() {
+      const chips = document.getElementById('pantry-chips');
+      chips.innerHTML = state.pantryItems.map(item => `
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-fresh-700 text-white text-xs font-bold shadow-sm">
+          <span>${item}</span>
+          <button onclick="removePantryItem('${item}')" class="hover:text-fresh-100 font-extrabold">×</button>
+        </span>
+      `).join('');
+
+      const quick = document.getElementById('pantry-quick-add');
+      quick.innerHTML = QUICK_PANTRY_ITEMS.map(item => {
+        const added = state.pantryItems.some(p => p.toLowerCase() === item.toLowerCase());
+        return `
+          <button
+            onclick="addPantryItem('${item}')"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+              added
+                ? 'bg-fresh-100 border-fresh-400 text-fresh-800'
+                : 'bg-white border-cream-200 text-gray-700 hover:border-fresh-500'
+            }"
+          >
+            ${added ? '✓ ' : '+ '}${item}
+          </button>
+        `;
+      }).join('');
+
+      // Match safe recipes
+      const safe = getSafeRecipes();
+      const matched = safe.map(r => {
+        const ingText = r.ingredients.join(' ').toLowerCase();
+        const used = state.pantryItems.filter(p => ingText.includes(p.toLowerCase()));
+        return { recipe: r, usedCount: used.length, usedItems: used };
+      }).sort((a, b) => b.usedCount - a.usedCount);
+
+      const grid = document.getElementById('pantry-matches-grid');
+      const relevant = state.pantryItems.length > 0 ? matched.filter(m => m.usedCount > 0) : matched.slice(0, 8);
+
+      document.getElementById('pantry-match-count').textContent = `${relevant.length} match${relevant.length === 1 ? '' : 'es'}`;
+
+      if (relevant.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-3xl border border-cream-200 text-sm text-gray-500">No direct recipe matches yet. Try clicking <strong>"Generate Custom Recipe with AI"</strong> above!</div>`;
+        return;
+      }
+
+      grid.innerHTML = relevant.map(m => {
+        const badge = state.pantryItems.length > 0
+          ? `<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-fresh-50 border border-fresh-200 text-fresh-800 text-[11px] font-bold">
+              <span>✓ Uses ${m.usedCount}/${state.pantryItems.length}:</span>
+              <span class="font-medium truncate max-w-[140px]">${m.usedItems.join(', ')}</span>
+            </div>`
+          : '';
+        return createRecipeCard(m.recipe, badge);
+      }).join('');
+    }
+
+    function addPantryIngredientFromInput() {
+      const input = document.getElementById('pantry-input');
+      const val = input.value.trim();
+      if (val) {
+        addPantryItem(val);
+        input.value = '';
+      }
+    }
+
+    function addPantryItem(item) {
+      if (!state.pantryItems.some(p => p.toLowerCase() === item.toLowerCase())) {
+        state.pantryItems.push(item);
+        saveState();
+        renderPantryView();
+      }
+    }
+
+    function removePantryItem(item) {
+      state.pantryItems = state.pantryItems.filter(p => p !== item);
+      saveState();
+      renderPantryView();
+    }
+
+    function clearPantry() {
+      state.pantryItems = [];
+      saveState();
+      renderPantryView();
+      document.getElementById('ai-recipe-container').classList.add('hidden');
+    }
+
+    async function generateAICustomRecipe() {
+      const btn = document.getElementById('ai-gen-btn');
+      const container = document.getElementById('ai-recipe-container');
+      const ingredients = state.pantryItems.length > 0 ? state.pantryItems.join(', ') : 'oats, spinach, tomatoes, eggs';
+      const exclusions = [...state.allergies, ...state.customAllergies].join(', ') || 'None';
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin">⏳</span><span>Cooking up your AI recipe...</span>`;
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-citrus-200 p-8 text-center shadow-soft">
+          <div class="text-4xl mb-3 animate-bounce">👨‍🍳</div>
+          <div class="font-bold text-gray-900">NutriChef AI is crafting a safe, balanced recipe...</div>
+          <div class="text-xs text-gray-500 mt-1">Using: ${ingredients} • Excluding: ${exclusions}</div>
+        </div>
+      `;
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const prompt = `Create 1 healthy, realistic, delicious recipe using these available ingredients: ${ingredients}.
+Strictly EXCLUDE these allergens/ingredients: ${exclusions}.
+Return ONLY a valid JSON object (no markdown fences) with these keys:
+{
+  "name": "Recipe Title",
+  "cuisine": "Indian or International",
+  "prepTime": 5,
+  "cookTime": 10,
+  "calories": 350,
+  "protein": 20,
+  "carbs": 35,
+  "fat": 12,
+  "fibre": 7,
+  "ingredients": ["quantity + ingredient"],
+  "instructions": ["step 1", "step 2"],
+  "tip": "brief nutrition or substitution tip"
+}`;
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty AI response');
+        const aiRecipe = JSON.parse(rawText);
+
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border-2 border-citrus-400 p-6 sm:p-8 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full bg-citrus-500 text-white text-xs font-bold">✨ AI Custom Recipe</span>
+              <span class="text-xs font-bold text-fresh-700 bg-fresh-50 px-3 py-1 rounded-full">Strictly avoids: ${exclusions}</span>
+            </div>
+            <h3 class="text-2xl font-extrabold text-gray-900">${aiRecipe.name}</h3>
+            <div class="text-xs font-semibold text-gray-500 mt-1">${aiRecipe.cuisine} • Prep: ${aiRecipe.prepTime}m • Cook: ${aiRecipe.cookTime}m</div>
+
+            <div class="grid grid-cols-5 gap-2 my-5 text-center">
+              <div class="bg-cream-50 rounded-xl p-2"><div class="font-extrabold text-gray-900">${aiRecipe.calories}</div><div class="text-[10px] font-bold text-gray-500">KCAL</div></div>
+              <div class="bg-fresh-50 rounded-xl p-2"><div class="font-extrabold text-fresh-700">${aiRecipe.protein}g</div><div class="text-[10px] font-bold text-fresh-800">PROT</div></div>
+              <div class="bg-citrus-50 rounded-xl p-2"><div class="font-extrabold text-citrus-600">${aiRecipe.carbs}g</div><div class="text-[10px] font-bold text-citrus-700">CARB</div></div>
+              <div class="bg-blue-50 rounded-xl p-2"><div class="font-extrabold text-blue-700">${aiRecipe.fat}g</div><div class="text-[10px] font-bold text-blue-800">FAT</div></div>
+              <div class="bg-amber-50 rounded-xl p-2"><div class="font-extrabold text-amber-700">${aiRecipe.fibre}g</div><div class="text-[10px] font-bold text-amber-800">FIBRE</div></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h4 class="font-bold text-sm text-gray-900 mb-2">Ingredients</h4>
+                <ul class="space-y-1.5 text-sm text-gray-700">
+                  ${(aiRecipe.ingredients || []).map(i => `<li>• ${i}</li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <h4 class="font-bold text-sm text-gray-900 mb-2">Instructions</h4>
+                <ol class="space-y-2 text-sm text-gray-700">
+                  ${(aiRecipe.instructions || []).map((s, idx) => `<li><strong>${idx + 1}.</strong> ${s}</li>`).join('')}
+                </ol>
+              </div>
+            </div>
+            ${aiRecipe.tip ? `<div class="mt-4 p-3 rounded-xl bg-fresh-50 text-xs text-fresh-900 font-medium"><strong>Chef's Tip:</strong> ${aiRecipe.tip}</div>` : ''}
+          </div>
+        `;
+        showToast('Custom AI recipe generated!');
+      } catch (err) {
+        container.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center">
+            <div class="text-2xl mb-2">⚠️</div>
+            <div class="font-bold text-rose-800">Couldn't reach the AI Chef right now.</div>
+            <p class="text-xs text-rose-700 mt-1">You can still browse the matched pantry recipes below, which strictly follow your allergy profile.</p>
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>🤖</span><span>Generate Custom Recipe with AI</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 10. FAVORITES, MEAL PLANNER & SHOPPING LIST
+    // =========================================================================
+    function toggleFavorite(id) {
+      if (state.favorites.includes(id)) {
+        state.favorites = state.favorites.filter(f => f !== id);
+        showToast('Removed from favorites.', 'info');
+      } else {
+        state.favorites.push(id);
+        showToast('Saved to favorites!');
+      }
+      saveState();
+      if (state.activeTab === 'discover') renderRecipes();
+      if (state.activeTab === 'favorites') renderFavorites();
+      if (state.activeTab === 'pantry') renderPantryView();
+    }
+
+    function renderFavorites() {
+      const grid = document.getElementById('favorites-grid');
+      const empty = document.getElementById('favorites-empty');
+      const favRecipes = RECIPES.filter(r => state.favorites.includes(r.id));
+      if (favRecipes.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = favRecipes.map(r => createRecipeCard(r)).join('');
+      }
+    }
+
+    function assignRecipeToMealPlan(recipeId) {
+      const day = document.getElementById('modal-day-select').value;
+      if (!state.mealPlan[day]) state.mealPlan[day] = [];
+      if (!state.mealPlan[day].includes(recipeId)) {
+        state.mealPlan[day].push(recipeId);
+        saveState();
+        showToast(`Added recipe to ${day}'s meal plan!`);
+      } else {
+        showToast(`Already planned for ${day}.`, 'info');
+      }
+    }
+
+    function autoGenerateMealPlan() {
+      const safe = getSafeRecipes();
+      if (safe.length === 0) {
+        showToast('No safe recipes available to plan.', 'error');
+        return;
+      }
+      const newPlan = {};
+      DAYS_OF_WEEK.forEach((day, idx) => {
+        const b = safe[idx % safe.length];
+        const l = safe[(idx + 2) % safe.length];
+        newPlan[day] = b.id === l.id ? [b.id] : [b.id, l.id];
+      });
+      state.mealPlan = newPlan;
+      saveState();
+      renderMealPlan();
+      showToast('Balanced 7-day meal plan generated!');
+    }
+
+    function removeFromMealPlan(day, recipeId) {
+      if (!state.mealPlan[day]) return;
+      state.mealPlan[day] = state.mealPlan[day].filter(id => id !== recipeId);
+      saveState();
+      renderMealPlan();
+    }
+
+    function clearMealPlan() {
+      state.mealPlan = {};
+      saveState();
+      renderMealPlan();
+      showToast('Meal plan cleared.', 'info');
+    }
+
+    function addAllMealPlanToShopping() {
+      let count = 0;
+      Object.values(state.mealPlan).flat().forEach(id => {
+        const r = RECIPES.find(rec => rec.id === id);
+        if (r) {
+          r.ingredients.forEach(ing => {
+            if (!state.shoppingList.some(item => item.text.toLowerCase() === ing.toLowerCase())) {
+              state.shoppingList.push({ id: Date.now() + Math.random(), text: ing, checked: false });
+              count++;
+            }
+          });
+        }
+      });
+      saveState();
+      showToast(`Added ${count} ingredients to your shopping list!`);
+    }
+
+    function renderMealPlan() {
+      const grid = document.getElementById('mealplan-grid');
+      grid.innerHTML = DAYS_OF_WEEK.map(day => {
+        const ids = state.mealPlan[day] || [];
+        const dayRecipes = ids.map(id => RECIPES.find(r => r.id === id)).filter(Boolean);
+        return `
+          <div class="bg-white rounded-3xl border border-cream-200 p-4 shadow-soft flex flex-col">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-cream-100">
+              <h3 class="font-extrabold text-gray-900">${day}</h3>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-fresh-50 text-fresh-700">${dayRecipes.length} meal${dayRecipes.length === 1 ? '' : 's'}</span>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${dayRecipes.length === 0
+                ? `<div class="text-xs text-gray-400 py-6 text-center bg-cream-50 rounded-2xl border border-dashed border-cream-200">No meals planned</div>`
+                : dayRecipes.map(r => `
+                  <div class="p-2.5 rounded-2xl bg-cream-50 border border-cream-200 flex items-center justify-between gap-2">
+                    <button onclick="openRecipeModal('${r.id}')" class="text-left flex-1 min-w-0">
+                      <div class="text-xs font-bold text-gray-900 truncate">${r.emoji} ${r.name}</div>
+                      <div class="text-[10px] text-gray-500">${r.calories} kcal • ${r.protein}g P</div>
+                    </button>
+                    <button onclick="removeFromMealPlan('${day}', '${r.id}')" class="text-gray-400 hover:text-rose-500 font-bold px-1.5">×</button>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addRecipeToShoppingList(recipeId) {
+      const r = RECIPES.find(rec => rec.id === recipeId);
+      if (!r) return;
+      let added = 0;
+      r.ingredients.forEach(ing => {
+        if (!state.shoppingList.some(item => item.text.toLowerCase() === ing.toLowerCase())) {
+          state.shoppingList.push({ id: Date.now() + Math.random(), text: ing, checked: false });
+          added++;
+        }
+      });
+      saveState();
+      showToast(`Added ${added} new ingredients to Shopping List!`);
+    }
+
+    function addCustomShoppingItem() {
+      const input = document.getElementById('shopping-custom-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.shoppingList.unshift({ id: Date.now(), text, checked: false });
+      input.value = '';
+      saveState();
+      renderShoppingList();
+    }
+
+    function toggleShoppingItem(id) {
+      const item = state.shoppingList.find(i => i.id === id);
+      if (item) {
+        item.checked = !item.checked;
+        saveState();
+        renderShoppingList();
+      }
+    }
+
+    function clearCheckedShopping() {
+      state.shoppingList = state.shoppingList.filter(i => !i.checked);
+      saveState();
+      renderShoppingList();
+    }
+
+    function clearAllShopping() {
+      state.shoppingList = [];
+      saveState();
+      renderShoppingList();
+    }
+
+    function renderShoppingList() {
+      const container = document.getElementById('shopping-list-container');
+      if (state.shoppingList.length === 0) {
+        container.innerHTML = `<div class="p-12 text-center text-gray-500 text-sm">Your shopping list is empty. Add ingredients from any recipe or type an item above.</div>`;
+        return;
+      }
+      container.innerHTML = state.shoppingList.map(item => `
+        <div class="flex items-center gap-3 px-5 py-3.5 border-b border-cream-100 last:border-b-0 hover:bg-cream-50/70 transition">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingItem(${item.id})" class="w-5 h-5 accent-fresh-600 rounded cursor-pointer" />
+          <span class="flex-1 text-sm font-medium ${item.checked ? 'line-through text-gray-400' : 'text-gray-800'}">${item.text}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !e.target.value);
+      renderRecipes();
+    });
+
+    document.getElementById('pantry-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addPantryIngredientFromInput();
+    });
+
+    document.getElementById('shopping-custom-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addCustomShoppingItem();
+    });
+
+    document.getElementById('custom-allergy-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') addCustomAllergy();
+    });
+
+    // Close modals when clicking backdrop
+    document.getElementById('recipe-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'recipe-modal') closeRecipeModal();
+    });
+    document.getElementById('allergy-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'allergy-modal') closeAllergyModal();
+    });
+
+    // Boot
+    renderCategoryPills();
+    updateBadges();
+    switchTab('discover');
+  </script>
+</body>
+</html>
